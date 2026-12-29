@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODESKY</title>
+  <script>
+    try {
+      if (localStorage.getItem("codesky-theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch (error) {
+      console.warn("Unable to read the saved theme preference.", error);
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-[#F5F7FB] text-slate-900 overflow-x-hidden antialiased selection:bg-blue-200 selection:text-blue-900">
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 px-4 pt-3">
+    <nav class="max-w-6xl mx-auto bg-white/90 backdrop-blur-md border border-white/60 shadow-lg shadow-slate-900/5 rounded-2xl px-5 py-3 flex items-center justify-between transition-all">
+      <button onclick="navigateTo(0)" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 to-blue-700 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition">
+          <i data-lucide="code-2" class="w-5 h-5"></i>
+        </div>
+        <span class="font-extrabold tracking-tight text-lg text-slate-900">CODESKY</span>
+      </button>
+
+      <div class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-full">
+        <button data-nav="0" class="nav-link active px-5 py-1.5 rounded-full text-sm font-medium transition">Home</button>
+        <button data-nav="1" class="nav-link px-5 py-1.5 rounded-full text-sm font-medium transition">About</button>
+        <button data-nav="2" class="nav-link px-5 py-1.5 rounded-full text-sm font-medium transition">Blog</button>
+        <button data-nav="3" class="nav-link px-5 py-1.5 rounded-full text-sm font-medium transition">Document</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" >
+          <i id="themeToggleIcon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+        <button onclick="openAuthModal('signin')" class="px-5 py-2 rounded-full bg-slate-900 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-slate-900/15 transition active:scale-95">
+          Sign in
+        </button>
+      </div>
+    </nav>
+
+    <div class="md:hidden max-w-6xl mx-auto mt-2 bg-white/90 backdrop-blur-md rounded-xl p-1 flex justify-around shadow-sm border border-white/60">
+      <button data-nav="0" class="nav-link active flex-1 py-1.5 rounded-lg text-xs font-medium">Home</button>
+      <button data-nav="1" class="nav-link flex-1 py-1.5 rounded-lg text-xs font-medium">About</button>
+      <button data-nav="2" class="nav-link flex-1 py-1.5 rounded-lg text-xs font-medium">Blog</button>
+      <button data-nav="3" class="nav-link flex-1 py-1.5 rounded-lg text-xs font-medium">Document</button>
+    </div>
+  </header>
+
+  <!-- Floating Arrow Navigation -->
+  <button id="btnPrevPage" onclick="prevPage()" title="หน้าก่อนหน้า" class="fixed left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md border border-slate-200 flex items-center justify-center text-slate-600 hover:text-blue-600 hover:scale-110 transition opacity-0 pointer-events-none">
+    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+  </button>
+  <button id="btnNextPage" onclick="nextPage()" title="หน้าถัดไป (เลื่อนขวา)" class="fixed right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-md border border-slate-200 flex items-center justify-center text-slate-600 hover:text-blue-600 hover:scale-110 transition">
+    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+  </button>
+
+  <!-- ==================== HORIZONTAL PAGE CONTAINER ==================== -->
+  <main id="viewport" class="w-screen overflow-hidden">
+    <div id="pagesTrack" class="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style="width: 400vw;">
+
+      <!-- ==================== PAGE 1: HOME ==================== -->
+      <section class="page-panel w-screen min-h-screen overflow-y-auto pt-24 pb-24">
+        <div class="max-w-6xl mx-auto px-4">
+          <!-- Hero Banner (Search bar removed) -->
+          <div class="hero-sky rounded-[2rem] px-6 pt-16 pb-48 md:pb-56 text-center text-white relative overflow-hidden shadow-2xl shadow-blue-900/15 reveal is-visible">
+            <video class="hero-video absolute inset-0 w-full h-full object-cover" autoplay muted loop playsinline aria-hidden="true" tabindex="-1">
+              <source src="bg-pixel.mp4" type="video/mp4" />
+            </video>
+            <div class="absolute inset-0 bg-slate-950/45"></div>
+            <div class="relative z-10 max-w-3xl mx-auto">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-xs font-medium tracking-wide mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                Open Learning Hub • ฟรี 100%
+              </span>
+              <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight drop-shadow-sm">
+                Your Code. Your Sky.<br />Your Future is here.
+              </h1>
+              <p class="mt-5 text-white/90 text-sm md:text-base max-w-xl mx-auto font-light leading-relaxed">
+                รวมแหล่งเรียนรู้การเขียนโปรแกรมฟรีทั้งภาษาไทยและภาษาอังกฤษ จัดหมวดหมู่ชัดเจน พร้อมวิเคราะห์ข้อดี-ข้อเสีย และอัปเดตข่าวสารภาษาใหม่ๆ ในที่เดียว
+              </p>
+              <div class="mt-8 flex flex-wrap justify-center gap-3">
+                <button onclick="navigateTo(3)" class="px-7 py-3 rounded-full bg-white text-slate-900 hover:bg-blue-50 text-sm font-bold shadow-lg transition active:scale-95">
+                  เริ่มต้นเรียนรู้เลย →
+                </button>
+                <button onclick="navigateTo(1)" class="px-7 py-3 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/40 text-white text-sm font-semibold transition">
+                  ทำความรู้จัก CodeSky
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Real-time Dashboard Card overlapping Hero -->
+          <div class="relative z-20 -mt-36 md:-mt-44 max-w-5xl mx-auto px-2 reveal">
+            <div class="bg-white rounded-3xl shadow-2xl shadow-slate-900/10 border border-slate-100 p-4 md:p-6 grid md:grid-cols-12 gap-5">
+              <!-- Interactive Quick Jump Sidebar -->
+              <aside class="md:col-span-3 bg-slate-50 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between px-3 mb-3">
+                    <span class="text-xs font-semibold text-slate-400 uppercase">Quick Jump</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> LIVE
+                    </span>
+                  </div>
+                  <button data-preview="document" onclick="switchDashboardView('document')" class="dash-tab active w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> Document
+                  </button>
+                  <button data-preview="blog" onclick="switchDashboardView('blog')" class="dash-tab w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="newspaper" class="w-4 h-4"></i> Blog Updates
+                  </button>
+                  <button data-preview="about" onclick="switchDashboardView('about')" class="dash-tab w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                    <i data-lucide="info" class="w-4 h-4"></i> About Us
+                  </button>
+                </div>
+                <div class="mt-6 p-3 rounded-xl bg-blue-50 border border-blue-100">
+                  <p class="text-xs text-blue-900 font-medium">คลิกเพื่อดูข้อมูลเรียลไทม์</p>
+                  <p class="text-[11px] text-blue-600 mt-0.5">อัปเดตตัวเลขและตัวอย่างทันที</p>
+                </div>
+              </aside>
+
+              <!-- Real-time Stats & Dynamic Content Panel -->
+              <div class="md:col-span-9 space-y-5">
+                <div class="grid sm:grid-cols-3 gap-4">
+                  <button onclick="switchDashboardView('document')" class="text-left rounded-2xl p-4 bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg shadow-blue-600/20 hover:scale-[1.02] transition">
+                    <div class="text-xs opacity-80">แหล่งเรียนรู้ทั้งหมด</div>
+                    <div id="homeTotalResources" class="text-3xl font-extrabold mt-1">0</div>
+                    <div class="text-[11px] opacity-80 mt-2">เว็บไซต์เรียนฟรีแยกกล่องชัดเจน</div>
+                  </button>
+                  <button onclick="switchDashboardView('document')" class="text-left rounded-2xl p-4 bg-slate-50 border border-slate-100 hover:border-blue-200 hover:bg-blue-50/40 transition">
+                    <div class="text-xs text-slate-500">ภาษาโปรแกรม</div>
+                    <div id="homeTotalLanguages" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div class="text-[11px] text-emerald-600 font-medium mt-2">มีทั้งไทย (TH) & อังกฤษ (EN)</div>
+                  </button>
+                  <button onclick="switchDashboardView('blog')" class="text-left rounded-2xl p-4 bg-slate-50 border border-slate-100 hover:border-blue-200 hover:bg-blue-50/40 transition">
+                    <div class="text-xs text-slate-500">บทความข่าวสาร</div>
+                    <div id="homeTotalBlogs" class="text-3xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div class="text-[11px] text-blue-600 font-medium mt-2">อัปเดตเวอร์ชัน & Tools ใหม่</div>
+                  </button>
+                </div>
+
+                <!-- Dynamic Real-time View Container -->
+                <div id="homeDashboardLiveView" class="transition-all duration-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Section -->
+          <div class="max-w-5xl mx-auto mt-24 grid md:grid-cols-2 gap-10 items-center reveal">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Why CodeSky?</span>
+              <h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
+                Learn Coding,<br />Anytime, Anywhere.
+              </h2>
+              <p class="mt-4 text-slate-600 text-sm md:text-base leading-relaxed">
+                ไม่ต้องเสียเวลาค้นหาคอร์สเรียนกระจัดกระจายอีกต่อไป CodeSky คัดสรรและแยกกล่องแหล่งเรียนรู้ทั้งฝั่งภาษาไทยและอังกฤษไว้ครบถ้วน พร้อมบทวิเคราะห์จุดเด่นและข้อควรระวังของแต่ละภาษา
+              </p>
+              <div class="mt-6 flex flex-wrap gap-3">
+                <button onclick="navigateTo(3)" class="px-6 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-md">
+                  เปิดคลัง Document
+                </button>
+                <button onclick="navigateTo(2)" class="px-6 py-2.5 rounded-full bg-white text-slate-700 border border-slate-200 text-sm font-semibold hover:bg-slate-50 transition">
+                  อ่านข่าวอัปเดตใน Blog
+                </button>
+              </div>
+            </div>
+            <div class="bg-white rounded-3xl p-6 shadow-xl shadow-slate-900/5 border border-slate-100 md:rotate-1 hover:rotate-0 transition duration-500">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Latest from Blog</span>
+                <span class="text-xs text-slate-400">อัปเดตล่าสุด</span>
+              </div>
+              <div id="homeLatestBlog" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- LED Infinite Marquee (Matching Image 2) -->
+          <div class="max-w-5xl mx-auto mt-20 py-4 border-y border-slate-200/80 overflow-hidden relative bg-white/60 rounded-2xl reveal">
+            <div class="marquee-track flex items-center gap-12 whitespace-nowrap text-slate-400 font-extrabold text-sm tracking-widest">
+              <span>PYTHON</span><span>•</span><span>RUST</span><span>•</span><span>ZIG</span><span>•</span><span>C</span><span>•</span><span>C++</span><span>•</span><span>GO</span><span>•</span><span>TYPESCRIPT</span><span>•</span><span>JAVASCRIPT</span><span>•</span><span>LUAU</span><span>•</span><span>HTML</span><span>•</span><span>CSS</span><span>•</span>
+              <span>PYTHON</span><span>•</span><span>RUST</span><span>•</span><span>ZIG</span><span>•</span><span>C</span><span>•</span><span>C++</span><span>•</span><span>GO</span><span>•</span><span>TYPESCRIPT</span><span>•</span><span>JAVASCRIPT</span><span>•</span><span>LUAU</span><span>•</span><span>HTML</span><span>•</span><span>CSS</span><span>•</span>
+            </div>
+          </div>
+
+          <!-- Features 3-Grid -->
+          <div class="max-w-5xl mx-auto mt-20 text-center reveal">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold tracking-wider uppercase">Features</span>
+            <h2 class="mt-3 text-3xl md:text-4xl font-extrabold text-slate-900">Simple, Structured, and Free</h2>
+            <p class="mt-3 text-slate-500 text-sm max-w-2xl mx-auto leading-relaxed">CodeSky รวบรวมแหล่งเรียนรู้เขียนโปรแกรมไว้ในที่เดียว ช่วยให้คุณเลือกเนื้อหาตามภาษาและรูปแบบการเรียนที่เหมาะกับตัวเอง พร้อมข้อมูลประกอบก่อนตัดสินใจเริ่มเรียน</p>
+
+            <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition reveal">
+                <div class="w-11 h-11 rounded-full bg-slate-900 text-white mx-auto flex items-center justify-center mb-4">
+                  <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-slate-900">แยกกล่องชัดเจน</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">แต่ละกล่องแทนแหล่งเรียนรู้หนึ่งเว็บไซต์ พร้อมคำอธิบายและปุ่มเข้าชมโดยตรง ช่วยให้เปรียบเทียบและกลับไปหาแหล่งที่สนใจได้ง่าย</p>
+              </div>
+              <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition reveal">
+                <div class="w-11 h-11 rounded-full bg-slate-900 text-white mx-auto flex items-center justify-center mb-4">
+                  <i data-lucide="languages" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-slate-900">แยกไทย (TH) & อังกฤษ (EN)</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">มีป้ายบอกภาษาของเนื้อหาให้เห็นชัด เลือกอ่านภาษาไทยหรือภาษาอังกฤษได้ตามความถนัด และดูคำอธิบายของแต่ละแหล่งก่อนกดเข้าชม</p>
+              </div>
+              <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition reveal">
+                <div class="w-11 h-11 rounded-full bg-slate-900 text-white mx-auto flex items-center justify-center mb-4">
+                  <i data-lucide="book-marked" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-slate-900">เจาะลึกข้อดี-ข้อเสีย</h3>
+                <p class="mt-2 text-xs text-slate-500 leading-relaxed">กด “อ่านเพิ่มเติม” เพื่อดูประวัติ จุดเด่น ข้อจำกัด และเรื่องที่ควรพิจารณา ช่วยให้เข้าใจลักษณะของภาษาและเลือกให้เหมาะกับเป้าหมาย</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra Home Content: Learning Roadmap by Career Path -->
+          <div class="max-w-5xl mx-auto mt-24 reveal">
+            <div class="text-center mb-10">
+              <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold tracking-wider uppercase">Learning Paths</span>
+              <h2 class="mt-3 text-3xl font-extrabold text-slate-900">เส้นทางแนะนำตามสายงาน</h2>
+              <p class="mt-2 text-sm text-slate-500">ไม่รู้จะเริ่มภาษาไหนก่อน? ลองเลือกตามเป้าหมายที่คุณสนใจ</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+              <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-lg transition">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                  <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">Web Development</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">เรียนรู้การจัดโครงสร้างหน้าเว็บด้วย HTML ตกแต่งหน้าตาด้วย CSS และเพิ่มการโต้ตอบด้วย JavaScript ส่วน TypeScript ช่วยเพิ่มความชัดเจนของชนิดข้อมูลเมื่อทำโปรเจกต์ขนาดใหญ่ขึ้น</p>
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  <button onclick="openLanguageDoc('html')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-[11px] font-semibold transition">HTML</button>
+                  <button onclick="openLanguageDoc('css')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-[11px] font-semibold transition">CSS</button>
+                  <button onclick="openLanguageDoc('javascript')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-[11px] font-semibold transition">JavaScript</button>
+                  <button onclick="openLanguageDoc('typescript')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-[11px] font-semibold transition">TypeScript</button>
+                </div>
+              </div>
+              <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-lg transition">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                  <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">Systems & Performance</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">เหมาะกับผู้สนใจการทำงานภายในของคอมพิวเตอร์ ซอฟต์แวร์ประสิทธิภาพสูง หรืออุปกรณ์ Embedded โดย C/C++ เป็นพื้นฐานที่พบได้มาก ส่วน Rust และ Zig เป็นอีกทางเลือกสำหรับงานระบบ</p>
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  <button onclick="openLanguageDoc('c')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-[11px] font-semibold transition">C</button>
+                  <button onclick="openLanguageDoc('cpp')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-[11px] font-semibold transition">C++</button>
+                  <button onclick="openLanguageDoc('rust')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-[11px] font-semibold transition">Rust</button>
+                  <button onclick="openLanguageDoc('zig')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 text-[11px] font-semibold transition">Zig</button>
+                </div>
+              </div>
+              <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-lg transition">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4">
+                  <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">AI, Backend & Games</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">ครอบคลุมการวิเคราะห์ข้อมูลและ AI ด้วย Python การสร้างบริการ Backend ด้วย Go รวมถึงการเขียนสคริปต์และเกมด้วย Luau เลือกภาษาให้ตรงกับประเภทโปรเจกต์ที่อยากลองทำ</p>
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  <button onclick="openLanguageDoc('python')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-purple-100 hover:text-purple-700 text-[11px] font-semibold transition">Python</button>
+                  <button onclick="openLanguageDoc('go')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-purple-100 hover:text-purple-700 text-[11px] font-semibold transition">Go</button>
+                  <button onclick="openLanguageDoc('luau')" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-purple-100 hover:text-purple-700 text-[11px] font-semibold transition">Luau</button>
+                </div>
+              </div>
+            </div>
+            <p class="mt-5 text-center text-xs text-slate-500">คลิกชื่อภาษาในแต่ละเส้นทางเพื่อเปิดแหล่งเรียนรู้ของภาษานั้นในหน้า Document</p>
+          </div>
+
+          <!-- Extra Home Content: FAQ -->
+          <div class="max-w-4xl mx-auto mt-24 reveal">
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 text-center mb-8">คำถามที่พบบ่อย</h2>
+            <div class="space-y-4">
+              <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm">แหล่งเรียนรู้ทั้งหมดบน CodeSky ฟรีจริงไหม?</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">ใช่ครับ ทุกลิงก์ที่เราคัดมาในหน้า Document เป็นเอกสารทางการ คอร์สเปิดเสรี และเว็บไซต์ฝึกโค้ดที่มีเนื้อหาหลักให้เรียนฟรี</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm">มือใหม่ที่ไม่เคยเขียนโค้ดมาก่อนควรเริ่มจากภาษาอะไร?</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">แนะนำให้เริ่มจาก Python หากสนใจ AI หรือ Automation หรือเริ่มจาก HTML → CSS → JavaScript หากสนใจสร้างเว็บไซต์ครับ</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm">ถ้าไม่มีพื้นฐานเขียนโปรแกรม เรียนจาก CodeSky ได้ไหม?</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">ได้ครับ เลือกแหล่งเรียนรู้สำหรับผู้เริ่มต้น แล้วฝึกเขียนโค้ดตามบทเรียนทีละขั้น ไม่จำเป็นต้องมีพื้นฐานมาก่อน</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm">ควรเลือกเรียนภาษาโปรแกรมอย่างไร?</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">เริ่มจากเป้าหมายที่สนใจ เช่น ทำเว็บไซต์ วิเคราะห์ข้อมูล หรือพัฒนาเกม แล้วเลือกภาษาที่เหมาะกับสายงานนั้น โดยดูเส้นทางแนะนำบนหน้า Home ประกอบได้ครับ</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm">แหล่งเรียนรู้มีทั้งภาษาไทยและภาษาอังกฤษไหม?</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">มีครับ ในหน้า Document แหล่งเรียนรู้แต่ละรายการมีป้ายกำกับภาษา ช่วยให้เลือกอ่านภาษาไทยหรือภาษาอังกฤษได้ตามสะดวก</p>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <h3 class="font-bold text-slate-900 text-sm">ดูรายละเอียดข้อดีและข้อควรพิจารณาของแต่ละภาษาได้ที่ไหน?</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">ไปที่หน้า Document แล้วกด “อ่านเพิ่มเติม” ในหมวดภาษาที่สนใจ เพื่อดูประวัติ ข้อดี ข้อเสีย และจุดที่ควรพิจารณาก่อนเริ่มเรียน</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: ABOUT ==================== -->
+      <section class="page-panel w-screen min-h-screen overflow-y-auto pt-28 pb-20 px-4">
+        <div class="max-w-5xl mx-auto">
+          <div class="hero-sky rounded-3xl p-8 md:p-14 text-white text-center shadow-xl shadow-blue-900/10 reveal">
+            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider">About CodeSky</span>
+            <h1 class="mt-4 text-3xl md:text-5xl font-extrabold">จุดประสงค์ที่สร้างเว็บไซต์นี้ขึ้นมา</h1>
+            <p class="mt-4 text-white/90 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
+              เพื่อลดกำแพงการเข้าถึงความรู้ด้านการเขียนโปรแกรม และเป็นแผนที่นำทางให้ผู้เรียนชาวไทยค้นพบแหล่งเรียนรู้ฟรีที่มีคุณภาพได้ง่ายและรวดเร็วที่สุด
+            </p>
+          </div>
+
+          <div class="mt-10 grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl p-7 border border-slate-100 shadow-sm reveal">
+              <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                <i data-lucide="target" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-xl font-bold text-slate-900">เป้าหมายหลักของเรา</h2>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                รวบรวมเอกสารทางการ (Official Docs), คอร์สเรียนฟรี, และแพลตฟอร์มฝึกทำโจทย์จากทั้งภาษาไทยและภาษาอังกฤษ จัดหมวดหมู่ตามภาษาโปรแกรมอย่างเป็นระบบ พร้อมคำแนะนำเพิ่มเติมสำหรับผู้ที่กำลังเริ่มต้น
+              </p>
+            </div>
+            <div class="bg-white rounded-3xl p-7 border border-slate-100 shadow-sm reveal">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+              </div>
+              <h2 class="text-xl font-bold text-slate-900">ทำไมต้องแยก TH & EN?</h2>
+              <p class="mt-3 text-sm text-slate-600 leading-relaxed">
+                หลายภาษาเช่น Python, JavaScript, Go หรือ HTML มีบทเรียนภาษาไทยที่ดีมาก ส่วนภาษาอย่าง Rust หรือ Zig ยังเน้นเอกสารภาษาอังกฤษ การแยกให้เห็นชัดเจนช่วยให้ผู้เรียนวางแผนการเรียนรู้ได้ตรงจุด
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 bg-white rounded-3xl p-7 border border-slate-100 shadow-sm text-center reveal">
+            <h3 class="text-lg font-bold text-slate-900">พร้อมเริ่มต้นเส้นทางการเขียนโปรแกรมแล้วหรือยัง?</h3>
+            <p class="text-sm text-slate-500 mt-1">เลื่อนไปทางขวาเพื่อดูอัปเดต Blog หรือข้ามไปที่คลัง Document ได้เลย</p>
+            <div class="mt-5 flex justify-center gap-3">
+              <button onclick="navigateTo(2)" class="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">ไปหน้า Blog</button>
+              <button onclick="navigateTo(3)" class="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shadow-md">ไปหน้า Document</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: BLOG ==================== -->
+      <section class="page-panel w-screen min-h-screen overflow-y-auto pt-28 pb-20 px-4">
+        <div class="max-w-5xl mx-auto">
+          <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+            <span class="px-3.5 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold uppercase tracking-wider">Blog & News</span>
+            <h1 class="mt-3 text-3xl md:text-4xl font-extrabold text-slate-900">อัปเดตข่าวสารภาษา & เครื่องมือใหม่</h1>
+            <p class="mt-2 text-slate-500 text-sm">ติดตามการอัปเดตเวอร์ชันใหม่ของภาษาโปรแกรมและ Tools ที่น่าสนใจ</p>
+          </div>
+          <div id="blogGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: DOCUMENT ==================== -->
+      <section class="page-panel w-screen min-h-screen overflow-y-auto pt-28 pb-24 px-4">
+        <div class="max-w-6xl mx-auto">
+          <div class="text-center max-w-2xl mx-auto mb-8 reveal">
+            <span class="px-3.5 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold uppercase tracking-wider">Main Library</span>
+            <h1 class="mt-3 text-3xl md:text-4xl font-extrabold text-slate-900">แหล่งเรียนรู้ Programming ฟรี</h1>
+            <p class="mt-2 text-slate-500 text-sm">เลือกแท็บภาษาที่ต้องการ พร้อมปุ่ม “เข้าชม” และ “อ่านเพิ่มเติม” เพื่อเจาะลึกแต่ละภาษา</p>
+          </div>
+
+          <!-- Language Filter Tabs (Search bar removed) -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 mb-8 reveal">
+            <div class="flex items-center justify-between mb-3 px-1">
+              <span class="text-xs font-bold text-slate-500 uppercase">เลือกภาษาโปรแกรม</span>
+              <span id="docResultCount" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">0 กล่อง</span>
+            </div>
+            <div id="languageTabs" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Language Resource Sections -->
+          <div id="docContainer" class="space-y-10"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== AUTH MODAL (Sign in & Sign up) ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
+    <div id="authCard" class="bg-white w-full max-w-md rounded-3xl p-7 shadow-2xl border border-slate-100 transform scale-95 transition-transform duration-300">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+            <i data-lucide="user-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="authTitle" class="text-lg font-extrabold text-slate-900">Sign in to CodeSky</h2>
+            <p id="authSubtitle" class="text-xs text-slate-500">เข้าสู่ระบบเพื่อบันทึกแหล่งเรียนรู้ที่ชอบ</p>
+          </div>
+        </div>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
+        <button id="tabSignIn" onclick="setAuthMode('signin')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">Sign in</button>
+        <button id="tabSignUp" onclick="setAuthMode('signup')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-500 transition">Sign up</button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="signUpNameField" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อผู้ใช้</label>
+          <input type="text" placeholder="เช่น Alex Dev" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">อีเมล</label>
+          <input type="email" required placeholder="you@example.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">รหัสผ่าน</label>
+          <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-sm font-semibold shadow-md transition">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+      <p id="authMsg" class="hidden mt-4 text-center text-xs font-medium text-emerald-600 bg-emerald-50 py-2 rounded-xl"></p>
+    </div>
+  </div>
+
+  <!-- ==================== LANGUAGE DETAILS MODAL ("อ่านเพิ่มเติม") ==================== -->
+  <div id="langDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
+    <div id="langDetailCard" class="bg-white w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl p-6 md:p-8 shadow-2xl border border-slate-100 transform scale-95 transition-transform duration-300">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">เจาะลึกภาษาโปรแกรม</span>
+          <h2 id="detailLangName" class="text-2xl font-extrabold text-slate-900 mt-1"></h2>
+        </div>
+        <button onclick="closeLangDetailModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="detailLangContent" class="mt-5 space-y-5 text-sm text-slate-700"></div>
+    </div>
+  </div>
+  <footer class="max-w-6xl mx-auto mt-12 border-t border-slate-200/80 px-4 py-6 text-center text-xs md:text-sm text-slate-500">
+    จัดทำโดย นายวรินทร เทพเซ่งหลี027 และนายคณิศร แป้งเงิน004 สาขาเทคโนโลยีสารสนเทศ ปวช.1 ห้อง1
+  </footer>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
